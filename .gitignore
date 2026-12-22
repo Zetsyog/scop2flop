@@ -1,12 +1,23 @@
-.direnv/
+# Build trees
 build/
+build-*/
+cmake-build-*/
+compile_commands.json
+
+# Nix
+result
+result-*
+.direnv/
+.envrc
+
+# Editors and tools
 .cache/
 .vscode/
+.idea/
+*.swp
+*~
 
+# Misc
 *.log
 *.tmp
 *.bak
-*.pdf
-.envrc
-
-flake.lock
