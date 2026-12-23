@@ -133,13 +133,14 @@
 
         mkScop2flop =
           { barvinok, withPet }:
-          stdenv.mkDerivation {
+          pkgs.rustPlatform.buildRustPackage {
             pname = "scop2flop";
             version = "0.2.0";
             src = lib.cleanSource ./.;
+            cargoLock.lockFile = ./Cargo.lock;
             nativeBuildInputs = [
-              pkgs.cmake
               pkgs.pkg-config
+              pkgs.rustPlatform.bindgenHook
             ];
             buildInputs = [
               pkgs.gmp
@@ -153,10 +154,10 @@
               llvm.libclang
               pkgs.libyaml
             ];
-            cmakeFlags = [
-              "-DSCOP2FLOP_FETCH_DEPS=OFF"
-              "-DSCOP2FLOP_WITH_PET=${if withPet then "ON" else "OFF"}"
-            ];
+            env = {
+              SCOP2FLOP_FETCH_DEPS = "0";
+              SCOP2FLOP_WITH_PET = if withPet then "on" else "off";
+            };
             doCheck = true;
             meta = {
               description = "Count the floating-point operations of SCoPs in C code";
@@ -196,8 +197,9 @@
         devShells.default = pkgs.mkShell {
           inputsFrom = [ scop2flop ];
           packages = [
-            llvm.clang-tools
-            pkgs.cmake-format
+            pkgs.clippy
+            pkgs.rustfmt
+            pkgs.rust-analyzer
             pkgs.gdb
           ];
         };

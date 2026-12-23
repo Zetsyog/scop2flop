@@ -116,48 +116,54 @@ math functions), `call=0` (other functions). Override them with `-w`.
 nix build            # scop2flop with the clan and pet frontends
 nix build .#no-pet   # without pet (no LLVM/clang dependency)
 nix run . -- file.c N=100
-nix develop          # shell with every dependency, for the CMake build below
+nix develop          # shell with every dependency, for the Cargo build below
 ```
 
 The flake builds osl, clan, NTL and barvinok (with the pet bundled in its
 tarball) from source and runs the test suite as part of the build.
 
-### With CMake
+### With Cargo
 
-Requirements:
+scop2flop is written in Rust and links against the C libraries that do the
+polyhedral work. Requirements:
 
-- A C11 compiler and a C++ compiler.
-- CMake ≥ 3.22 and pkg-config.
+- Rust (stable) with Cargo, and a C compiler.
+- pkg-config, and libclang for bindgen, which generates the bindings to the C
+  libraries at build time.
 - GMP, and barvinok (≥ 0.41) installed with its `barvinok.pc`. barvinok
   depends on NTL.
 - For pet, barvinok must be configured with `--with-pet=bundled`, which needs
   clang/LLVM development files.
 
-If osl and clan are not installed, CMake downloads and builds them, which
-needs git, autotools, bison and flex. Set `-DSCOP2FLOP_FETCH_DEPS=OFF` to
-forbid this.
+If osl and clan are not installed, the build downloads and builds them, which
+needs git, autotools, bison and flex. Set `SCOP2FLOP_FETCH_DEPS=0` to forbid
+this.
 
 ```sh
-cmake -B build
-cmake --build build
-ctest --test-dir build --output-on-failure
-cmake --install build
+cargo build --release
+cargo test --release
+cargo install --path .
 ```
 
-Options:
+Settings, read from the environment at build time:
 
-- `SCOP2FLOP_WITH_PET=AUTO|ON|OFF`: whether to build the pet frontend.
+- `SCOP2FLOP_WITH_PET=auto|on|off`: whether to build the pet frontend
+  (default `auto`).
 - `SCOP2FLOP_PET_SYSTEM_INCLUDES=dir1:dir2`: where pet's clang looks for the C
   library headers. It defaults to the C compiler's own directories.
-- `BUILD_TESTING=OFF`: skip the tests.
+- `SCOP2FLOP_FETCH_DEPS=0`: fail instead of downloading osl and clan.
+- `OSL_PREFIX`, `CLAN_PREFIX`: installation prefixes of osl and clan, when
+  they are not in a standard location.
 
 ## Tests
 
-`ctest` runs:
+`cargo test` runs:
 
-- **unit tests** of expression parsing and counting (`tests/test_cexpr.c`);
+- **unit tests** of expression parsing and counting (in `src/cexpr.rs` and
+  the other modules);
 - **end-to-end cases** on small kernels (`tests/kernels/`), once per available
-  frontend, comparing the output with closed forms such as 3·N³ + N² for gemm.
+  frontend, comparing the output with closed forms such as 3·N³ + N² for gemm
+  (`tests/cases.rs`).
 
 The cases cover:
 
@@ -170,8 +176,8 @@ The cases cover:
 - symbolic and partial evaluation;
 - error handling.
 
-To add a case, put a kernel in `tests/kernels/` and add an `s2f_case(...)` line
-to `tests/CMakeLists.txt`.
+To add a case, put a kernel in `tests/kernels/` and add a line to `CASES` in
+`tests/cases.rs`.
 
 ## License
 

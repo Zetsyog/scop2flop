@@ -1,0 +1,22 @@
+[package]
+name = "scop2flop"
+version = "0.2.0"
+edition = "2021"
+description = "Count the floating-point operations of SCoPs in C code"
+license = "GPL-3.0-or-later"
+readme = "README.md"
+build = "build.rs"
+
+[dependencies]
+libc = "0.2"
+
+[build-dependencies]
+bindgen = "0.72"
+cc = "1"
+pkg-config = "0.3"
+
+[dev-dependencies]
+regex = "1"
+
+[profile.release]
+lto = true
